@@ -99,12 +99,18 @@ function renderSetup() {
   $('install').disabled = !supported;
 }
 
+function renderUpdate(version) {
+  $('update').hidden = !version;
+  if (version) $('update-title').textContent = `Sift ${version} çıktı`;
+}
+
 async function refresh() {
   if (busy) return;
   try {
     app ??= await invoke('app_state');
     if (app.setup) return renderSetup();
     $('version').textContent = `Sürüm ${app.version}`;
+    renderUpdate(await invoke('new_version'));
     const status = await ask('status');
     if (busy) return;
     setView('ready');
@@ -148,6 +154,10 @@ async function install() {
 $('enabled').addEventListener('change', (e) => change('set-enabled', { on: e.target.checked }));
 $('dns').addEventListener('change', (e) => change('set-encrypted-dns', { on: e.target.checked }));
 $('install').addEventListener('click', install);
+$('download').addEventListener('click', async () => {
+  await invoke('download_update');
+  $('update-note').textContent = 'Tarayıcınız dosyayı indiriyor. İnince açıp Güncelle düğmesine basın.';
+});
 
 $('add').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -173,7 +183,7 @@ $('check').addEventListener('click', async (e) => {
     );
     $('results').hidden = false;
     const failed = results.filter((r) => !r.ok).length;
-    $('check-note').textContent = failed ? `${failed} siteye ulaşılamadı.` : 'Hepsine ulaşılıyor.';
+    $('check-note').textContent = failed ? `${failed} site açılmıyor.` : 'Hepsi açılıyor.';
   } catch (error) {
     $('check-note').textContent = String(error);
   } finally {

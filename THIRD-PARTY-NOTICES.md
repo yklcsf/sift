@@ -11,4 +11,4 @@ Dosyalar kurulumdan sonra `C:\Program Files\Sift` klasöründedir; aynı arayüz
 
 ## Rust kütüphaneleri
 
-Tauri, rustls, ring, webpki-roots, windows-rs, socket2, serde ve bağımlılıkları MIT, Apache-2.0, ISC, BSD, CDLA-Permissive-2.0 veya MPL-2.0 ile lisanslıdır. Tam liste `Cargo.lock` dosyasındadır.
+Tauri, ureq, rustls, ring, webpki-roots, windows-rs, socket2, serde ve bağımlılıkları MIT, Apache-2.0, ISC, BSD, CDLA-Permissive-2.0 veya MPL-2.0 ile lisanslıdır. Tam liste `Cargo.lock` dosyasındadır.

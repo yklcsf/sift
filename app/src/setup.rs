@@ -38,7 +38,10 @@ use windows_sys::Win32::{
         },
     },
     UI::{
-        Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW},
+        Shell::{
+            SHChangeNotify, ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHCNE_ASSOCCHANGED, SHCNE_UPDATEITEM,
+            SHCNF_FLUSH, SHCNF_IDLIST, SHCNF_PATHW, SHELLEXECUTEINFOW,
+        },
         WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONERROR, MB_ICONQUESTION, MB_YESNO, SW_HIDE},
     },
 };
@@ -299,7 +302,20 @@ pub fn install() -> io::Result<()> {
     patiently(|| fs::copy(&this, installed_exe()).map(drop))?;
     service_command("install")?;
     create_shortcut().map_err(io::Error::other)?;
-    register()
+    register()?;
+    refresh_icons();
+    Ok(())
+}
+
+/// Windows remembers icons by path and would keep showing an older one.
+fn refresh_icons() {
+    // SAFETY: the paths are NUL-terminated and outlive the calls.
+    unsafe {
+        for path in [installed_exe(), shortcut()] {
+            SHChangeNotify(SHCNE_UPDATEITEM as i32, SHCNF_PATHW, wide(path).as_ptr().cast(), std::ptr::null());
+        }
+        SHChangeNotify(SHCNE_ASSOCCHANGED as i32, SHCNF_IDLIST | SHCNF_FLUSH, std::ptr::null(), std::ptr::null());
+    }
 }
 
 /// Asks the user, then hands over to an elevated copy.

@@ -9,11 +9,13 @@ name = "Sift"
 path = "src/main.rs"
 
 [dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sift-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-single-instance = "2"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 windows-service = "0.8"
 winreg = "0.55"
 windows = { version = "0.62", features = ["Win32_System_Com", "Win32_UI_Shell"] }

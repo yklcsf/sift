@@ -34,12 +34,20 @@
       <p class="error" id="setup-error" role="alert" hidden></p>
     </section>
 
+    <section class="panel in-ready" id="update" role="status" hidden>
+      <div class="row">
+        <h2 id="update-title"></h2>
+        <button id="download" class="primary">İndir</button>
+      </div>
+      <p class="note" id="update-note">Ayarlarınız ve siteleriniz korunur.</p>
+    </section>
+
     <section class="panel in-ready" aria-labelledby="check-title">
       <div class="row">
         <h2 id="check-title">Bağlantı denetimi</h2>
         <button id="check">Denetle</button>
       </div>
-      <p class="note" id="check-note">Bankaya, kart onayına ve listenizdeki sitelere ulaşılıp ulaşılamadığını gösterir.</p>
+      <p class="note" id="check-note">Bir site açılmıyorsa sorunun sitede mi, bağlantınızda mı olduğunu anlamanıza yardım eder.</p>
       <ul class="list" id="results" aria-live="polite" hidden></ul>
     </section>
 

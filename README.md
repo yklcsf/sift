@@ -10,7 +10,7 @@ VPN değildir: trafiğiniz başka bir sunucudan geçmez.
 
 ## Kurulum
 
-1. [Son sürümü indirin](https://github.com/yklcsf/sift/releases/latest): `sift-27.1-setup.exe`
+1. [Son sürümü indirin](https://github.com/yklcsf/sift/releases/latest): `sift-27.2-setup.exe`
 2. Dosyayı açın ve **Kur** düğmesine basın. Windows yönetici izni isteyebilir.
 
 Program imzalı olmadığı için "Windows bilgisayarınızı korudu" uyarısı çıkabilir. **Ek bilgi → Yine de çalıştır** ile açılır.
@@ -24,7 +24,8 @@ Sift bilgisayarla birlikte başlar ve arka planda çalışır. Simgesi saatin ya
 - Açılmayan bir siteyi kendisi fark eder. İlk seferinde sayfayı yenilemeniz gerekebilir, sonra hatırlar.
 - Yine açılmayan bir sitenin adresini pencereden ekleyebilirsiniz.
 - DNS sunucunuz şifreli bağlantıyı desteklemiyorsa Cloudflare kullanılır. İstemezseniz **Şifreli DNS** ayarını kapatın.
-- **Bağlantı denetimi**, bankaya ve listenizdeki sitelere ulaşılıp ulaşılamadığını gösterir.
+- **Bağlantı denetimi**, bir site açılmadığında sorunun sitede mi, bağlantınızda mı olduğunu anlamanıza yardım eder.
+- Yeni sürüm çıkınca pencerede haber verir. Bunun için günde bir kez GitHub'dan son sürümün numarasına bakar, başka bilgi göndermez.
 - Benzer programları Sift ile aynı anda çalıştırmayın.
 
 ## Derleme

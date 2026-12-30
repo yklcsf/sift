@@ -10,20 +10,40 @@ use tauri::{
     AppHandle, Manager, Wry,
 };
 
-use crate::{client, show_window};
+use crate::{
+    client, show_window,
+    update::{self, Version},
+};
 
 const ID: &str = "sift";
 const POLL: Duration = Duration::from_secs(10);
 
 struct Tray {
+    menu: Menu<Wry>,
     toggle: MenuItem<Wry>,
     enabled: Mutex<Option<bool>>,
 }
 
-fn icon(on: bool) -> Image<'static> {
+/// `dot` marks that a newer version is out.
+fn icon(on: bool, dot: bool) -> Image<'static> {
     let bytes: &[u8] =
         if on { include_bytes!("../icons/tray-on.png") } else { include_bytes!("../icons/tray-off.png") };
-    Image::from_bytes(bytes).expect("embedded icon is valid")
+    let image = Image::from_bytes(bytes).expect("embedded icon is valid");
+    if !dot {
+        return image;
+    }
+    let (width, height) = (image.width(), image.height());
+    let mut pixels = image.rgba().to_vec();
+    for (i, pixel) in pixels.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let (x, y) = (i as u32 % width, i as u32 / width);
+        let distance = ((width - 7).abs_diff(x).pow(2) + 6u32.abs_diff(y).pow(2)) as f32;
+        if distance <= 25.0 {
+            *pixel = [0xff, 0xd1, 0x4a, 0xff];
+        } else if distance <= 45.0 {
+            *pixel = [0x25, 0x1a, 0x3b, 0xff];
+        }
+    }
+    Image::new_owned(pixels, width, height)
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
@@ -32,13 +52,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let hide = MenuItem::with_id(app, "hide", "Simgeyi gizle", true, None::<&str>)?;
     let menu = Menu::with_items(app, &[&open, &toggle, &hide])?;
     TrayIconBuilder::with_id(ID)
-        .icon(icon(false))
+        .icon(icon(false, false))
         .tooltip("Sift")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show_window(app),
             "toggle" => toggle_engine(app),
+            "update" => update::download(app),
             // The service keeps working. The icon returns at the next sign-in
             // or when the app is opened.
             "hide" => app.exit(0),
@@ -50,7 +71,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .build(app)?;
-    app.manage(Tray { toggle, enabled: Mutex::new(None) });
+    app.manage(Tray { menu, toggle, enabled: Mutex::new(None) });
 
     let app = app.clone();
     thread::spawn(move || loop {
@@ -78,6 +99,22 @@ fn toggle_engine(app: &AppHandle) {
     });
 }
 
+pub fn show_update(app: &AppHandle, version: Version) {
+    let Some(state) = app.try_state::<Tray>() else { return };
+    let text = format!("Sift {version} sürümünü indir");
+    match state.menu.get("update") {
+        Some(item) => {
+            let _ = item.as_menuitem().map(|i| i.set_text(text));
+        }
+        None => {
+            if let Ok(item) = MenuItem::with_id(app, "update", text, true, None::<&str>) {
+                let _ = state.menu.prepend(&item);
+            }
+        }
+    }
+    refresh(app);
+}
+
 pub fn show_status(app: &AppHandle, status: Option<&Status>) {
     let (Some(tray), Some(state)) = (app.tray_by_id(ID), app.try_state::<Tray>()) else { return };
     let working = status.is_some_and(|s| s.enabled && s.problem.is_none());
@@ -87,8 +124,10 @@ pub fn show_status(app: &AppHandle, status: Option<&Status>) {
         Some(s) if s.problem.is_some() => "Sift: sorun var",
         Some(_) => "Sift: açık",
     };
+    let new = update::found(app);
+    let text = new.map_or(text.to_string(), |v| format!("{text}, yeni sürüm var: {v}"));
     *state.enabled.lock().unwrap() = status.map(|s| s.enabled);
-    let _ = tray.set_icon(Some(icon(working)));
+    let _ = tray.set_icon(Some(icon(working, new.is_some())));
     let _ = tray.set_tooltip(Some(text));
     let _ = state.toggle.set_enabled(status.is_some());
     let _ = state.toggle.set_text(if status.is_none_or(|s| s.enabled) { "Duraklat" } else { "Devam et" });

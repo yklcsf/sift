@@ -8,6 +8,7 @@
 mod client;
 mod setup;
 mod tray;
+mod update;
 
 use serde::Serialize;
 use sift_core::protocol::{display_version, Request, Response, VERSION};
@@ -55,6 +56,17 @@ async fn install() -> Result<(), String> {
     blocking(setup::request_install).await
 }
 
+/// Number of a newer release, if there is one.
+#[tauri::command]
+fn new_version(app: AppHandle) -> Option<String> {
+    update::found(&app).map(|v| v.to_string())
+}
+
+#[tauri::command]
+fn download_update(app: AppHandle) {
+    update::download(&app);
+}
+
 /// Leaves the installer for the installed app.
 #[tauri::command]
 fn open_installed(app: AppHandle) -> Result<(), String> {
@@ -96,10 +108,18 @@ fn main() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| show_window(app)));
     }
     builder
-        .invoke_handler(tauri::generate_handler![app_state, request, install, open_installed])
+        .invoke_handler(tauri::generate_handler![
+            app_state,
+            request,
+            install,
+            open_installed,
+            new_version,
+            download_update
+        ])
         .setup(move |app| {
             if installed {
                 tray::create(app.handle())?;
+                update::watch(app.handle());
             }
             if !(installed && tray_only) {
                 show_window(app.handle());

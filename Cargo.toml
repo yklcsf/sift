@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/core", "crates/service", "app"]
 
 [workspace.package]
-version = "27.1.0"
+version = "27.2.0"
 edition = "2021"
 publish = false
 
