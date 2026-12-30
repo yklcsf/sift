@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sift</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="app" data-view="loading">
+    <header class="hero" id="hero" data-rift="closed">
+      <svg class="scene" id="scene" shape-rendering="crispEdges" aria-hidden="true"></svg>
+      <div class="hero-text" role="status">
+        <h1 id="title">Sift</h1>
+        <p id="summary">Hizmete bağlanılıyor…</p>
+      </div>
+      <label class="main-switch in-ready">
+        <span class="visually-hidden">Sift açık</span>
+        <input id="enabled" type="checkbox" role="switch">
+      </label>
+    </header>
+
+    <section class="panel in-setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Kurulum</h2>
+      <p>Bazı siteler, bağlantı yarıda kesildiği için açılmaz. Sift bunu fark eder ve o sitelerin açılmasını sağlar. Diğer sitelere dokunmaz.</p>
+      <ul class="points">
+        <li>Arka planda çalışan bir Windows hizmeti ve WinDivert ağ sürücüsü kurulur.</li>
+        <li>DNS sunucunuz şifreli bağlantıyı desteklemiyorsa Cloudflare kullanılır. Sift'i kaldırdığınızda eski ayarınız geri gelir.</li>
+        <li>Benzer bir program kullanıyorsanız önce onu kapatın.</li>
+      </ul>
+      <button id="install" class="primary">Kur</button>
+      <p class="error" id="setup-error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel in-ready" aria-labelledby="check-title">
+      <div class="row">
+        <h2 id="check-title">Bağlantı denetimi</h2>
+        <button id="check">Denetle</button>
+      </div>
+      <p class="note" id="check-note">Bankaya, kart onayına ve listenizdeki sitelere ulaşılıp ulaşılamadığını gösterir.</p>
+      <ul class="list" id="results" aria-live="polite" hidden></ul>
+    </section>
+
+    <section class="panel in-ready" aria-labelledby="sites-title">
+      <h2 id="sites-title">Siteler</h2>
+      <p class="note">Açılmayan siteleri Sift kendisi fark edip buraya ekler. İlk seferinde sayfayı yenilemeniz gerekebilir. Yine açılmazsa adresi yazın.</p>
+      <form id="add" novalidate>
+        <label class="visually-hidden" for="site">Site adresi</label>
+        <input id="site" name="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="ornek.com" aria-describedby="site-error">
+        <button>Ekle</button>
+      </form>
+      <p class="error" id="site-error" role="alert" hidden></p>
+      <ul class="list" id="sites"></ul>
+    </section>
+
+    <section class="panel in-ready" aria-labelledby="settings-title">
+      <h2 id="settings-title">Ayarlar</h2>
+      <label class="row setting">
+        <span>Şifreli DNS<small id="dns-note"></small></span>
+        <input id="dns" type="checkbox" role="switch">
+      </label>
+      <div class="row setting">
+        <span>Banka ve resmî siteler<small>Bu sitelerin bağlantısına hiçbir koşulda dokunulmaz.</small></span>
+        <strong class="fixed">Korunuyor</strong>
+      </div>
+    </section>
+
+    <footer class="in-ready">
+      <span id="version"></span>
+    </footer>
+  </main>
+</body>
+</html>
